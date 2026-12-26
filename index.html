@@ -2,8 +2,7 @@
 <h1>Điểm danh</h1>
 <p id="msg">Đang kiểm tra mã QR…</p>
 <div id="f" hidden>
-<input id="mssv" placeholder="MSSV">
-<input id="name" placeholder="Họ và tên">
+<input id="name" placeholder="Tên giáo viên">
 <button id="send">Điểm danh</button>
 </div>
 <script src="common.js"></script>
@@ -15,14 +14,14 @@ if (!device) localStorage.setItem('device', device = crypto.randomUUID());
 let ticket;
 api({ action:'scan', id:q.get('id'), token:q.get('t') }).then(r => {
   ticket = r.ticket;
-  $('msg').textContent = 'Lớp ' + r.cls + ', giáo viên ' + r.teacher;
+  $('msg').textContent = 'Nhập tên của bạn';
   $('f').hidden = false;
 }).catch(e => $('msg').textContent = e.message);
 $('send').onclick = async () => {
   $('send').disabled = true;
   try {
     $('msg').textContent = 'Đang kiểm tra vị trí…';
-    await api({ action:'submit', ticket, device, mssv:$('mssv').value, name:$('name').value, ...await locate() });
+    await api({ action:'submit', ticket, device, name:$('name').value, ...await locate() });
     $('f').hidden = true;
     $('msg').textContent = 'Đã điểm danh';
   } catch (e) { $('msg').textContent = e.message; $('send').disabled = false; }

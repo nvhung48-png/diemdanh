@@ -1,0 +1,30 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"><title>Điểm danh</title>
+<h1>Điểm danh</h1>
+<p id="msg">Đang kiểm tra mã QR…</p>
+<div id="f" hidden>
+<input id="mssv" placeholder="MSSV">
+<input id="name" placeholder="Họ và tên">
+<button id="send">Điểm danh</button>
+</div>
+<script src="common.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+let device = localStorage.getItem('device');
+if (!device) localStorage.setItem('device', device = crypto.randomUUID());
+let ticket;
+api({ action:'scan', id:q.get('id'), token:q.get('t') }).then(r => {
+  ticket = r.ticket;
+  $('msg').textContent = 'Lớp ' + r.cls + ', giáo viên ' + r.teacher;
+  $('f').hidden = false;
+}).catch(e => $('msg').textContent = e.message);
+$('send').onclick = async () => {
+  $('send').disabled = true;
+  try {
+    $('msg').textContent = 'Đang kiểm tra vị trí…';
+    await api({ action:'submit', ticket, device, mssv:$('mssv').value, name:$('name').value, ...await locate() });
+    $('f').hidden = true;
+    $('msg').textContent = 'Đã điểm danh';
+  } catch (e) { $('msg').textContent = e.message; $('send').disabled = false; }
+};
+</script>

@@ -1,0 +1,35 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"><title>Mở điểm danh</title>
+<h1>Mở điểm danh</h1>
+<div id="setup">
+<input id="pin" type="password" placeholder="Mã giáo viên">
+<input id="teacher" placeholder="Tên giáo viên">
+<input id="cls" placeholder="Lớp / môn học">
+<input id="radius" type="number" value="150" aria-label="Bán kính (m)">
+<button id="start">Tạo mã QR</button>
+</div>
+<p id="msg"></p><div id="qr"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="common.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+$('start').onclick = async () => {
+  try {
+    $('msg').textContent = 'Đang lấy vị trí lớp…';
+    const pos = await locate(), pin = $('pin').value;
+    const { id } = await api({ action:'open', pin, teacher:$('teacher').value.trim(), cls:$('cls').value.trim(), radius:$('radius').value, ...pos });
+    $('setup').hidden = true;
+    const draw = async () => {
+      try {
+        const { token } = await api({ action:'token', pin, id });
+        const url = new URL('index.html', location.href);
+        url.search = new URLSearchParams({ id, t: token });
+        $('qr').innerHTML = '';
+        new QRCode($('qr'), { text: url.href, width: 280, height: 280 });
+        $('msg').textContent = 'Quét để điểm danh. Vị trí lớp sai số ' + Math.round(pos.acc) + ' m';
+      } catch (e) { $('msg').textContent = e.message; }
+      setTimeout(draw, 10000);
+    };
+    draw();
+  } catch (e) { $('msg').textContent = e.message; }
+};
+</script>

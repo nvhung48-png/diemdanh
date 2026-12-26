@@ -1,4 +1,4 @@
-const API = 'https://script.google.com/macros/s/AKfycbwjOsM7Fm0VhYRaUQB2MdtuTjTDcNj4hbjeCVYOLggMiiqo8D-b7_IRN6_FFQUh7R6d/exec';
+const API = 'https://script.google.com/macros/s/AKfycbxyv41TsTih63nKORYNWWWF90ejVtdSLqMGBNVXfSAkOqzVojTthjgbePMEFN8E1xVK/exec';
 async function api(data) {
   const res = await fetch(API, { method: 'POST', body: JSON.stringify(data) });
   const j = await res.json();

@@ -2,10 +2,10 @@
 <h1>Điểm danh</h1>
 <p id="msg">Đang kiểm tra mã QR…</p>
 <div id="f" hidden>
-<input id="name" placeholder="Tên giáo viên">
+<select id="name" style="width:100%;font:inherit;padding:12px;margin:6px 0"><option value="">-- Chọn tên của bạn --</option></select>
 <button id="send">Điểm danh</button>
 </div>
-<script src="common.js?v=4"></script>
+<script src="common.js?v=5"></script>
 <script>
 const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search);
@@ -14,7 +14,8 @@ if (!device) localStorage.setItem('device', device = crypto.randomUUID());
 let ticket;
 api({ action:'scan', id:q.get('id'), token:q.get('t') }).then(r => {
   ticket = r.ticket;
-  $('msg').textContent = 'Nhập tên của bạn';
+  r.names.forEach(n => $('name').add(new Option(n, n)));
+  $('msg').textContent = 'Chọn tên của bạn';
   $('f').hidden = false;
 }).catch(e => $('msg').textContent = e.message);
 $('send').onclick = async () => {
